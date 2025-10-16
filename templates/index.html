@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CourtSync - eCourts India Cause List Extractor</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 min-h-screen">
+    
+    <!-- Enhanced Header -->
+    <div class="hero-gradient shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-lg transform hover:rotate-6 transition-transform duration-300">
+                        <svg class="w-9 h-9 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-extrabold text-white">CourtSync</h1>
+                        <p class="text-indigo-100 text-sm font-medium">eCourts India • Cause List Extractor</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-3">
+                    <span class="text-white text-sm font-medium opacity-90">Powered by Selenium & Flask</span>
+                    <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        
+        <!-- Alert Messages -->
+        <div id="alertContainer" class="fixed top-20 right-4 z-50 space-y-2 max-w-md"></div>
+
+        <!-- Enhanced Progress Steps -->
+        <div class="glass-card rounded-2xl shadow-2xl p-8 mb-8">
+            <h3 class="text-lg font-bold text-gray-700 mb-6 text-center">Extraction Progress</h3>
+            <div class="flex items-center justify-between">
+                <div class="flex-1 flex items-center">
+                    <div class="step-indicator">
+                        <div id="step1-indicator" class="step-number">1</div>
+                    </div>
+                    <div id="progress1" class="progress-line"></div>
+                </div>
+                <div class="flex-1 flex items-center">
+                    <div class="step-indicator">
+                        <div id="step2-indicator" class="step-number">2</div>
+                    </div>
+                    <div id="progress2" class="progress-line"></div>
+                </div>
+                <div class="flex-1 flex items-center">
+                    <div class="step-indicator">
+                        <div id="step3-indicator" class="step-number">3</div>
+                    </div>
+                    <div id="progress3" class="progress-line"></div>
+                </div>
+                <div class="flex-1 flex items-center justify-center">
+                    <div class="step-indicator">
+                        <div id="step4-indicator" class="step-number">4</div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center justify-between mt-4 text-xs font-semibold text-gray-600">
+                <span class="flex-1 text-center">Initialize</span>
+                <span class="flex-1 text-center">Location</span>
+                <span class="flex-1 text-center">Court Details</span>
+                <span class="flex-1 text-center">Extract</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Panel - Form -->
+            <div class="lg:col-span-2 space-y-6">
+                
+                <!-- Step 1: Initialize -->
+                <div id="step1" class="step-card glass-card rounded-2xl shadow-xl p-8">
+                    <div class="flex items-center mb-6">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mr-4">
+                            <span class="text-white font-bold text-lg">1</span>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-800">Initialize Connection</h2>
+                            <p class="text-sm text-gray-500">Connect to eCourts India portal</p>
+                        </div>
+                    </div>
+                    
+                    <button id="initBtn" class="w-full btn-primary text-white font-bold py-4 px-6 rounded-xl transition duration-200 flex items-center justify-center shadow-lg">
+                        <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        <span class="text-lg">Start Extraction Process</span>
+                    </button>
+                </div>
+
+                <!-- Step 2: Location Selection -->
+                <div id="step2" class="step-card glass-card rounded-2xl shadow-xl p-8 disabled">
+                    <div class="flex items-center mb-6">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mr-4">
+                            <span class="text-white font-bold text-lg">2</span>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-800">Select Location</h2>
+                            <p class="text-sm text-gray-500">Choose state, district, and court complex</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                                State *
+                            </label>
+                            <select id="stateSelect" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white font-medium">
+                                <option value="">Select State</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                </svg>
+                                District *
+                            </label>
+                            <select id="districtSelect" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white font-medium" disabled>
+                                <option value="">Select District</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"></path>
+                                </svg>
+                                Court Complex *
+                            </label>
+                            <select id="courtComplexSelect" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white font-medium" disabled>
+                                <option value="">Select Court Complex</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Court Details & CAPTCHA -->
+                <div id="step3" class="step-card glass-card rounded-2xl shadow-xl p-8 disabled">
+                    <div class="flex items-center mb-6">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mr-4">
+                            <span class="text-white font-bold text-lg">3</span>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-800">Court Details & Verification</h2>
+                            <p class="text-sm text-gray-500">Select court and complete CAPTCHA</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        <div id="establishmentDiv" class="hidden">
+                            <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                </svg>
+                                Court Establishment *
+                            </label>
+                            <select id="establishmentSelect" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white font-medium">
+                                <option value="">Select Establishment</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path>
+                                </svg>
+                                Court Name *
+                            </label>
+                            <select id="courtSelect" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white font-medium" disabled>
+                                <option value="">Select Court</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                Cause List Date *
+                            </label>
+                            <input type="text" id="dateInput" placeholder="DD-MM-YYYY" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-medium">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-3 flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                </svg>
+                                CAPTCHA Verification *
+                            </label>
+                            <div class="flex items-center space-x-4 mb-3">
+                                <div class="captcha-container border-2 border-indigo-200 rounded-xl p-3 bg-white shadow-md">
+                                    <img id="captchaImage" src="" alt="CAPTCHA" class="h-20" style="display: none;">
+                                </div>
+                                <button id="refreshCaptcha" class="p-3 bg-gradient-to-br from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300 rounded-xl transition duration-200 shadow-md" title="Refresh CAPTCHA" disabled>
+                                    <svg class="w-7 h-7 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <input type="text" id="captchaInput" placeholder="Enter CAPTCHA code" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-medium text-center text-lg tracking-wider">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-3 flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+                                </svg>
+                                Case Type *
+                            </label>
+                            <div class="flex space-x-4">
+                                <label class="flex-1 cursor-pointer">
+                                    <input type="radio" name="caseType" value="civil" checked class="peer hidden">
+                                    <div class="peer-checked:bg-gradient-to-br peer-checked:from-indigo-500 peer-checked:to-purple-600 peer-checked:text-white peer-checked:border-indigo-600 border-2 border-gray-200 rounded-xl p-4 text-center font-bold transition-all duration-200 hover:border-indigo-300">
+                                        Civil Cases
+                                    </div>
+                                </label>
+                                <label class="flex-1 cursor-pointer">
+                                    <input type="radio" name="caseType" value="criminal" class="peer hidden">
+                                    <div class="peer-checked:bg-gradient-to-br peer-checked:from-indigo-500 peer-checked:to-purple-600 peer-checked:text-white peer-checked:border-indigo-600 border-2 border-gray-200 rounded-xl p-4 text-center font-bold transition-all duration-200 hover:border-indigo-300">
+                                        Criminal Cases
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button id="submitBtn" disabled class="w-full btn-success text-white font-bold py-4 px-6 rounded-xl transition duration-200 flex items-center justify-center shadow-lg disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:transform-none">
+                            <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-lg">Extract Cause List</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Panel - Info & Results -->
+            <div class="lg:col-span-1 space-y-6">
+                
+                <!-- Selection Summary -->
+                <div class="glass-card rounded-2xl shadow-xl p-6 sticky top-8">
+                    <div class="flex items-center mb-4">
+                        <svg class="w-5 h-5 text-indigo-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                        <h3 class="text-lg font-bold text-gray-800">Selection Summary</h3>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <div class="bg-indigo-50 rounded-lg p-3">
+                            <span class="text-gray-600 font-medium block mb-1">State</span>
+                            <span id="summaryState" class="font-bold text-gray-900">Not selected</span>
+                        </div>
+                        <div class="bg-indigo-50 rounded-lg p-3">
+                            <span class="text-gray-600 font-medium block mb-1">District</span>
+                            <span id="summaryDistrict" class="font-bold text-gray-900">Not selected</span>
+                        </div>
+                        <div class="bg-indigo-50 rounded-lg p-3">
+                            <span class="text-gray-600 font-medium block mb-1">Court Complex</span>
+                            <span id="summaryComplex" class="font-bold text-gray-900">Not selected</span>
+                        </div>
+                        <div class="bg-indigo-50 rounded-lg p-3" id="summaryEstRow" style="display: none;">
+                            <span class="text-gray-600 font-medium block mb-1">Establishment</span>
+                            <span id="summaryEstablishment" class="font-bold text-gray-900">-</span>
+                        </div>
+                        <div class="bg-indigo-50 rounded-lg p-3">
+                            <span class="text-gray-600 font-medium block mb-1">Court</span>
+                            <span id="summaryCourt" class="font-bold text-gray-900">Not selected</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div class="glass-card rounded-2xl shadow-xl p-6">
+                    <div class="flex items-center mb-4">
+                        <svg class="w-5 h-5 text-indigo-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <h3 class="text-lg font-bold text-gray-800">How It Works</h3>
+                    </div>
+                    <ol class="space-y-3 text-sm text-gray-700">
+                        <li class="flex items-start">
+                            <span class="summary-badge mr-2 mt-0.5">1</span>
+                            <span>Initialize the scraper to connect with eCourts portal</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="summary-badge mr-2 mt-0.5">2</span>
+                            <span>Select your State, District, and Court Complex</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="summary-badge mr-2 mt-0.5">3</span>
+                            <span>Choose the specific Court and verify CAPTCHA</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="summary-badge mr-2 mt-0.5">4</span>
+                            <span>Select case type and extract the cause list</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="summary-badge mr-2 mt-0.5">5</span>
+                            <span>Download the comprehensive PDF report</span>
+                        </li>
+                    </ol>
+                    <div class="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 rounded-r-lg">
+                        <p class="text-xs text-yellow-800 font-medium">
+                            <strong>Tip:</strong> Make sure you enter the CAPTCHA carefully to avoid errors.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="hidden mt-8">
+            <div class="glass-card rounded-2xl shadow-2xl p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center mr-4">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800">Extraction Complete!</h2>
+                            <span id="totalRecords" class="text-sm text-gray-600 font-medium"></span>
+                        </div>
+                    </div>
+                    <button id="downloadBtn" class="btn-primary text-white font-bold py-3 px-6 rounded-xl transition duration-200 flex items-center shadow-lg">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Download PDF Report
+                    </button>
+                </div>
+                
+                <div class="overflow-x-auto rounded-xl border-2 border-gray-200">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gradient-to-r from-indigo-600 to-purple-600">
+                                <th class="text-left py-4 px-6 text-sm font-bold text-white">Sr No</th>
+                                <th class="text-left py-4 px-6 text-sm font-bold text-white">Case Number</th>
+                                <th class="text-left py-4 px-6 text-sm font-bold text-white">Next Hearing</th>
+                                <th class="text-left py-4 px-6 text-sm font-bold text-white">Party Name</th>
+                                <th class="text-left py-4 px-6 text-sm font-bold text-white">Advocate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 mt-12">
+        <div class="text-center text-gray-600 text-sm">
+            <p class="font-medium">CourtSync v1.0 • Built with Flask, Selenium & ReportLab</p>
+            <p class="text-xs mt-2 text-gray-500">Automate your court case tracking efficiently</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    ```
+
+
+</body>
+</html>
