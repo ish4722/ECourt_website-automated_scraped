@@ -76,6 +76,7 @@ courtsync/
 │   └── index.html        # Frontend HTML template
 ├── static/
 │   └── script.js         # JavaScript functionality
+│   └── styles.css         #enhancing user experience
 ├── README.md             # This file
 └── requirements.txt      # Python dependencies
 ```
